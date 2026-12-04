@@ -34,6 +34,7 @@ jobs:
         with:
           name: frontend-dist-docker
           path: frontend/dist
+          retention-days: 1
 
   build-docker:
     needs: build-frontend

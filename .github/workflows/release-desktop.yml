@@ -34,6 +34,7 @@ jobs:
         with:
           name: frontend-dist-desktop
           path: frontend/dist
+          retention-days: 1
 
   build-desktop:
     needs: build-frontend
@@ -141,6 +142,7 @@ jobs:
         with:
           name: desktop-${{ matrix.artifact }}
           path: dist/*
+          retention-days: 1
 
   release:
     needs: build-desktop
