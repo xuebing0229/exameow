@@ -1,0 +1,23 @@
+name: One-time Actions artifact cleanup
+on:
+  push:
+    branches: [maintenance/actions-storage-cleanup-20261204]
+    paths: ['.github/workflows/one-time-artifact-cleanup.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove historical Actions artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.created_at < "2026-12-01T00:00:00Z") | .id' > "$RUNNER_TEMP/old-artifacts.txt"
+          while IFS= read -r id; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" --silent
+          done < "$RUNNER_TEMP/old-artifacts.txt"
+          echo "Deleted $(wc -l < "$RUNNER_TEMP/old-artifacts.txt") historical artifacts."
